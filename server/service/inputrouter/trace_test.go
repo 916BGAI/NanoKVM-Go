@@ -60,6 +60,10 @@ func TestTraceHubAcceptsReplacementDebugClient(t *testing.T) {
 	readDebugRecord(t, second, "second")
 	_ = second.Close()
 
+	// A socket read can finish before the sender increments its delivery count.
+	// Wait for the forwarding goroutine to exit before checking the counters.
+	hub.Close()
+
 	if hub.DeliveredDebugRecords() != 2 || hub.DroppedDebugRecords() != 0 {
 		t.Fatalf(
 			"debug counters delivered=%d dropped=%d unavailable=%d",
